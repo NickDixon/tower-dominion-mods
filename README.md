@@ -24,7 +24,14 @@ If the game deals an empty blueprint or doctrine reward, the mod replaces it wit
 | Left Ctrl + F1, F2 or F3 | Adds ten times as much |
 | F4 | Writes your current balances to the log |
 | Insert | Adds 5 platform cards |
+| Home | Adds 5 ammo depot cards |
 | F11 or Delete | Removes the neutral structure you've selected or are pointing at |
+
+**Quick place.** After you place a platform, its card stays selected, so each further platform is one click. Hold the left mouse button and drag to level the ground: the first tile gets one platform, and every tile you pass over is filled up to the highest one. Cliffs that platforms can't reach are ignored. Each platform still costs its normal price. Press Esc or click the card again to stop. It also stops when you run out of cards or supply. To go one level higher, drag again. Other cards on the list get one per tile.
+
+On a map with hundreds of buildings, the game itself stalls for about a quarter of a second after each placement. A long drag then takes a while and the game stutters until it's done.
+
+The `Cards` setting in the `QuickPlace` section (MelonLoader: `QuickPlace_Cards`) lists which cards do this. The default is `BPSB06` (Platform). `BPSB06, BPSB01` adds ammo depots, and `None` turns it off. See [Change the keys](#change-the-keys) for the settings file.
 
 ## Install
 

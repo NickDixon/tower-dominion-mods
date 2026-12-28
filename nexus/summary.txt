@@ -1,1 +1,1 @@
-Open the card screen, reroll cards, get free tile rerolls, add currency and platform cards, and remove neutral structures with hotkeys. For MelonLoader or BepInEx 6. Based in part on another author's Increase Money mod, with permission. Made with AI.
+Open the card screen, reroll cards, get free tile rerolls, add currency, platform and ammo depot cards, and remove neutral structures with hotkeys. Quick place platforms. For MelonLoader or BepInEx 6. Based in part on another author's Increase Money mod, with permission. Made with AI.

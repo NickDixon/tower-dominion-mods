@@ -22,7 +22,14 @@ F10  free map tile rerolls on/off
 F1   +1000 supply     F2  +100 recon     F3  +1 tech     (hold Left Ctrl for x10)
 F4   write your balances to the log
 Insert         5 platform cards
+Home           5 ammo depot cards
 F11 or Delete  remove the neutral structure you selected or are pointing at
+
+Quick place: a platform card stays selected after you place it. Click, or hold the left
+button and drag, to place more at the normal price. Dragging levels the ground: every
+tile is filled up to the highest one you pass over. Esc or the card again stops.
+On a map with hundreds of buildings, expect stutter during a long drag.
+To change which cards do this, edit Cards under QuickPlace (MelonLoader: QuickPlace_Cards).
 
 You can change the keys after starting the game once:
   MelonLoader: UserData\MelonPreferences.cfg

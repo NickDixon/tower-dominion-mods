@@ -96,9 +96,42 @@ The useful types are `Supply`, `Reconnaissance` and `Tech`. `CurrencyType` also 
 - Deselect first with `selectBuildingContext.OnClickEmptiness()`, so the game doesn't hold on to a destroyed building.
 - In the first test, Delete never reached the mod. The reason wasn't found. F11 was added as a second key.
 
+## Placing buildings
+
+All of this section is Traced, unless it says otherwise.
+
+- Cards of one type are one `BlueprintUI` in `BlueprintHand` with a `Count`. Selecting it calls `OnToggleValueChange`, which makes the building and its preview and starts a `PlaceTheNewBuildingContext`.
+- A click goes `MouseCollisionManager` -> `ClickableCollider` -> `ZoneManager.OnTileBasementLeftClick` -> the context. The context checks `ValidatePlacement` and calls `PlaceIt`.
+- A frame or so later `BlueprintHand.BuildingPlacementComplete` deselects the card and takes one off the count. That deselecting is why the game needs two clicks per building. Quick place selects the card again at the end of that frame.
+- The game counts a click on release, and only if the button was down for less than 0.25 seconds.
+- Left-drag isn't used for anything (right mouse moves the camera by default).
+- Quick place acts on press, so it blocks the game's own click on tiles already done in that drag.
+- A tile stays free after a platform is placed on it, because platforms can be stacked. Other buildings take the tile.
+- `TileBasementCollider.isActive` says if the game allows the tile now. It is false for every tile between placements.
+- Hover-in is only raised when `ClickableCollider.isHover` changes to true. After selecting a card again, the tile already under the mouse shows no preview until that flag is reset.
+- Selecting a card makes a new preview. `BuildingPreview` only fills its materials in `Start`, so a hover in the same frame crashes in `SetType`. That is why quick place selects the card in `LateUpdate`, after the game has read the mouse. (Confirmed in game: selecting it in `Update` broke dragging.)
+- Platform (`SB06`) is 1x1 and raises its tile by one. `SB06A` to `SB06G` are the bigger shapes.
+- `BuildingEntity.ValidatePlacement` wants every tile under a building to be free, at the same `TileBasement.TileHeight`, and between the building's `minimumHeightAllowed` and `maximumHeightAllowed`. `TileHeight` includes platforms.
+- One placement makes two buildings (the preview and the real one), and enables every tile on the map. It doesn't save to disk, except the first time a type of building is placed.
+- `BuildingEntity.PlaceIt` with `playAnimation` false skips the construction effect. The game does that when it loads a save. Quick place does it for every platform in a drag after the first.
+- `ZoneManager.BuildingPlacementPhaseStart` and `BuildingPlacementPhaseEnd` make every building on the map switch its collider and re-register for events. The end runs twice per placement: when it is placed, and when the card is deselected.
+- Quick place waits up to 0.1 seconds after a slow frame before placing the next one. It logs every drag of 5 or more.
+
+**Slow on big maps, cause not found.** Played with 780 buildings: the game stalls for about 0.26 seconds after each placement, with single frames of 230 to 290 ms. A drag of 71 platforms took 25.5 seconds. What is known so far:
+
+- It isn't the calls that place the building and select the card again. Together they took 4 to 7 ms per platform.
+- It isn't the placing phase above. No start or end of it took 50 ms, and skipping it between placements didn't make the stall any shorter.
+- Skipping the construction effect helped only a little.
+- What's left is work outside those calls, such as rendering, physics or effects. The next step would be a profiler.
+
+Other things found along the way:
+
+- `SaveFolder/*.gd` is gzipped JSON in base64. `Progress.gd` lists every building with its tile, in the order they were placed.
+- `InputBindingUtils` holds the default keys. `Home` and `Insert` aren't used by the game.
+
 ## Building codes
 
-The game names its data by code, not by English name. Searching blueprints for "platform" finds nothing, because Platform is `SB06`. A building's card is its code with `BP` in front: `BlueprintsService.AddBlueprint("BPSB06")` adds a Platform card. Only that card has been tested. Others should work the same way.
+The game names its data by code, not by English name. Searching blueprints for "platform" finds nothing, because Platform is `SB06`. A building's card is its code with `BP` in front: `BlueprintsService.AddBlueprint("BPSB06")` adds a Platform card. That card and `BPSB01` (Ammo depot, the Home key) have been tested. Others should work the same way.
 
 | Card | Name | Card | Name |
 |---|---|---|---|
@@ -178,7 +211,7 @@ Coroutines are in separate files with `_NestedType_` in the name, under `MoveNex
 
 ## What has been tested
 
-From the logs of 1.2.0 on BepInEx and 1.2.1 on MelonLoader. The code is the same apart from the version number.
+From the logs of 1.2.0 on BepInEx and 1.2.1 on MelonLoader. The code of those two is the same apart from the version number. What's new in 1.3.0 was only played on MelonLoader. On BepInEx it has been built, but not run.
 
 | Feature | BepInEx | MelonLoader |
 |---|---|---|
@@ -187,6 +220,10 @@ From the logs of 1.2.0 on BepInEx and 1.2.1 on MelonLoader. The code is the same
 | F10 switched on | Yes | Yes |
 | F1 to F3 currencies | Yes | Yes |
 | Insert, platform cards | Yes | Yes |
+| Home, ammo depot cards | No | Yes |
+| Quick place, card stays selected | No | Yes |
+| Quick place, dragging on flat ground | No | Yes |
+| Quick place, levelling uneven ground | No | Yes |
 | Remove neutral structure | Yes | Yes |
 | Empty card replaced with 200 supply | No | No, even after opening the card screen 64 times in one session |
 

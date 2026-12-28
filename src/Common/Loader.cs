@@ -13,6 +13,8 @@ public abstract class Tool
     public abstract void Init();
     /// <summary>Runs every frame.</summary>
     public abstract void Tick();
+    /// <summary>Runs every frame, after the game's own Update and coroutines.</summary>
+    public virtual void LateTick() { }
 
     internal void Start()
     {
@@ -96,6 +98,7 @@ public abstract class MelonEntry<TTool> : MelonLoader.MelonMod where TTool : Too
     }
 
     public override void OnUpdate() => _tool?.Tick();
+    public override void OnLateUpdate() => _tool?.LateTick();
 }
 #elif BEPINEX
 internal static class Log

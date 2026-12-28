@@ -32,16 +32,19 @@ public class Driver : MonoBehaviour
 {
     public Driver(IntPtr ptr) : base(ptr) { }
     private void Update() => Plugin.Tool?.Tick();
+    private void LateUpdate() => Plugin.Tool?.LateTick();
 }
 #endif
 
 public class IncreaseMoneyExpandedMod : Tool
 {
-    // The game names its data by code: building SB06 is "Platform" in the English text, and BPSB06 is its blueprint.
+    // The game names its data by code: buildings SB06 and SB01 are "Platform" and "Ammo depot" in the English text,
+    // and BPSB06 and BPSB01 are their blueprints.
     private const string PlatformBlueprint = "BPSB06";
-    private const int PlatformCards = 5;
+    private const string AmmoDepotBlueprint = "BPSB01";
+    private const int CardsPerPress = 5;
 
-    private Hotkey _supply, _recon, _tech, _balances, _addPlatforms, _removeNeutral;
+    private Hotkey _supply, _recon, _tech, _balances, _addPlatforms, _addAmmoDepots, _removeNeutral;
 
     public override string Id => "community.towerdominion.increasemoneyexpanded";
 
@@ -51,10 +54,12 @@ public class IncreaseMoneyExpandedMod : Tool
         _recon = new Hotkey("AddRecon", "F2", "Adds 100 recon, or 1000 with Left Ctrl held.");
         _tech = new Hotkey("AddTech", "F3", "Adds 1 tech, or 10 with Left Ctrl held.");
         _balances = new Hotkey("LogBalances", "F4", "Writes your balances to the log.");
-        _addPlatforms = new Hotkey("AddPlatformCards", "Insert", $"Adds {PlatformCards} platform cards.");
+        _addPlatforms = new Hotkey("AddPlatformCards", "Insert", $"Adds {CardsPerPress} platform cards.");
+        _addAmmoDepots = new Hotkey("AddAmmoDepotCards", "Home", $"Adds {CardsPerPress} ammo depot cards.");
         _removeNeutral = new Hotkey("RemoveNeutralStructure", "F11, Delete", "Removes the neutral structure you selected or are pointing at.");
         Log.Info($"{_supply}: supply | {_recon}: recon | {_tech}: tech (hold Left Ctrl for x10) | {_balances}: log balances");
-        Log.Info($"{_addPlatforms}: {PlatformCards} platform cards | {_removeNeutral}: remove the neutral structure you selected or are pointing at");
+        Log.Info($"{_addPlatforms}: {CardsPerPress} platform cards | {_addAmmoDepots}: {CardsPerPress} ammo depot cards | {_removeNeutral}: remove the neutral structure you selected or are pointing at");
+        QuickPlace.Init();
     }
 
     public override void Tick()
@@ -63,9 +68,13 @@ public class IncreaseMoneyExpandedMod : Tool
         if (_recon.Pressed) Run("add recon", () => AddCurrency(CurrencyType.Reconnaissance, 100f));
         if (_tech.Pressed) Run("add tech", () => AddCurrency(CurrencyType.Tech, 1f));
         if (_balances.Pressed) Run("log balances", LogBalances);
-        if (_addPlatforms.Pressed) Run("add platform cards", AddPlatformCards);
+        if (_addPlatforms.Pressed) Run("add platform cards", () => AddCards(PlatformBlueprint, "platform"));
+        if (_addAmmoDepots.Pressed) Run("add ammo depot cards", () => AddCards(AmmoDepotBlueprint, "ammo depot"));
         if (_removeNeutral.Pressed) Run("remove the neutral structure", RemoveNeutralStructure);
+        QuickPlace.Tick();
     }
+
+    public override void LateTick() => QuickPlace.LateTick();
 
     private static bool RunInProgress()
     {
@@ -93,12 +102,12 @@ public class IncreaseMoneyExpandedMod : Tool
             Log.Info($"{type}={currencies.Get(CurrencySpace.Live, type)}");
     }
 
-    private static void AddPlatformCards()
+    private static void AddCards(string blueprint, string name)
     {
         if (!RunInProgress()) return;
-        for (int i = 0; i < PlatformCards; i++)
-            Services.BlueprintsService.AddBlueprint(PlatformBlueprint);
-        Log.Info($"Added {PlatformCards} platform cards.");
+        for (int i = 0; i < CardsPerPress; i++)
+            Services.BlueprintsService.AddBlueprint(blueprint);
+        Log.Info($"Added {CardsPerPress} {name} cards.");
     }
 
     private static void RemoveNeutralStructure()

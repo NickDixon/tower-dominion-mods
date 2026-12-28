@@ -59,4 +59,4 @@ Publishing also uploads the zips to Nexus Mods once that's set up. See [nexus/RE
 
 ## License
 
-[MIT](LICENSE) for this repository's code. See [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) for credits and what it doesn't cover.
+[MIT](LICENSE) for this repository's code.

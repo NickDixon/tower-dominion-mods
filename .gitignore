@@ -1,0 +1,14 @@
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+.claude/
+*.user
+
+# Game, loader and mod binaries
+*.dll
+*.pdb
+*.zip
+dist/
+.cache/

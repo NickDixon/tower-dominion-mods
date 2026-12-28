@@ -1,0 +1,40 @@
+Tower Dominion Toolkit
+======================
+Unofficial mods, not made or endorsed by the game's developers.
+
+INSTALL
+-------
+Use one mod loader, not both.
+1. In Steam, right-click Tower Dominion > Manage > Browse local files. Close the game.
+2. Extract the zip into that folder and let it merge folders.
+   - "-melonloader": you need MelonLoader installed (tested with 0.7.3), and the game started once with it.
+   - "-bepinex": you need BepInEx 6 (IL2CPP) installed.
+   - "-with-BepInEx": includes BepInEx. Don't use it if you have MelonLoader.
+3. Start the game. The first start with a new loader takes a minute or two.
+
+If you have the original Increase Money mod, you can keep it. It uses different keys (F5, F6 and F7).
+
+KEYS
+----
+F8   open the card screen (between waves)
+F9   deal new cards on the open card screen
+F10  free map tile rerolls on/off
+F1   +1000 supply     F2  +100 recon     F3  +1 tech     (hold Left Ctrl for x10)
+F4   write your balances to the log
+Insert         5 platform cards
+F11 or Delete  remove the neutral structure you selected or are pointing at
+
+You can change the keys after starting the game once:
+  MelonLoader: UserData\MelonPreferences.cfg
+  BepInEx:     BepInEx\config\community.towerdominion.*.cfg
+
+UNINSTALL
+---------
+Delete CardScreenAndRerolls.dll and IncreaseMoneyExpanded.dll from Mods (MelonLoader)
+or BepInEx\plugins (BepInEx).
+
+CREDITS
+-------
+Increase Money Expanded is based on the Increase Money mod by another author, used
+with permission. Their name is left out at their request.
+Made with AI (Claude).

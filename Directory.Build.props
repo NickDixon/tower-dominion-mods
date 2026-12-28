@@ -1,0 +1,67 @@
+<Project>
+  <!--
+    Shared build settings. Each mod is built for one loader at a time:
+      dotnet build -c Release -p:Loader=MelonLoader
+      dotnet build -c Release -p:Loader=BepInEx
+    The loader has to be installed and the game started once first, so it generates the assemblies used here.
+    Game folder: pass -p:GameDir="..." or set the TOWER_DOMINION_DIR environment variable.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Version>1.2.1</Version>
+    <Loader Condition="'$(Loader)' == ''">MelonLoader</Loader>
+    <GameDir Condition="'$(GameDir)' == ''">$(TOWER_DOMINION_DIR)</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Tower Dominion</GameDir>
+    <BaseOutputPath>bin/$(Loader)/</BaseOutputPath>
+    <BaseIntermediateOutputPath>obj/$(Loader)/</BaseIntermediateOutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Loader)' == 'MelonLoader'">
+    <DefineConstants>$(DefineConstants);MELONLOADER</DefineConstants>
+    <CoreDir>$(GameDir)/MelonLoader/net6</CoreDir>
+    <InteropDir>$(GameDir)/MelonLoader/Il2CppAssemblies</InteropDir>
+    <GamePrefix>Il2Cpp</GamePrefix>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Loader)' == 'BepInEx'">
+    <DefineConstants>$(DefineConstants);BEPINEX</DefineConstants>
+    <CoreDir>$(GameDir)/BepInEx/core</CoreDir>
+    <InteropDir>$(GameDir)/BepInEx/interop</InteropDir>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(Loader)' == 'MelonLoader'">
+    <Reference Include="$(CoreDir)/MelonLoader.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Loader)' == 'BepInEx'">
+    <Reference Include="$(CoreDir)/BepInEx.Core.dll" Private="false" />
+    <Reference Include="$(CoreDir)/BepInEx.Unity.IL2CPP.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)src/Common/Loader.cs" Link="Common/Loader.cs" />
+    <Reference Include="$(CoreDir)/0Harmony.dll" Private="false" />
+    <Reference Include="$(CoreDir)/Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(CoreDir)/Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(InteropDir)/Assembly-CSharp.dll" Private="false" />
+    <Reference Include="$(InteropDir)/Il2Cppmscorlib.dll" Private="false" />
+    <Reference Include="$(InteropDir)/$(GamePrefix)Copper.ViewManager.Code.dll" Private="false" />
+    <Reference Include="$(InteropDir)/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)/UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)/UnityEngine.UI.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckLoader" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(Loader)' != 'BepInEx' And '$(Loader)' != 'MelonLoader'" Text="Unknown Loader '$(Loader)'. Use BepInEx or MelonLoader." />
+    <Error Condition="!Exists('$(InteropDir)/Assembly-CSharp.dll')" Text="$(Loader) files not found in '$(InteropDir)'. Install $(Loader), start the game once, or pass -p:GameDir." />
+  </Target>
+
+  <!-- Gives the loader attributes the version above, so it's only written in one place. -->
+  <Target Name="WritePackVersion" BeforeTargets="CoreCompile">
+    <WriteLinesToFile File="$(IntermediateOutputPath)PackVersion.g.cs" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="internal static class PackVersion { public const string Value = &quot;$(Version)&quot;%3B }" />
+    <ItemGroup><Compile Include="$(IntermediateOutputPath)PackVersion.g.cs" /></ItemGroup>
+  </Target>
+</Project>
